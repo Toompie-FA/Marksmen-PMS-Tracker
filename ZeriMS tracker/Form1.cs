@@ -62,6 +62,7 @@ namespace ZeriMS_tracker
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            this.Icon = Properties.Resources.Icon1;
             ShrinkForm();
             _timer.Start();
         }
