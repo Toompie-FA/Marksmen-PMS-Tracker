@@ -27,6 +27,8 @@ namespace ZeriMS_tracker
         private double _previousGold;
         private Size _NormalSize;
         private double _previousMana;
+
+        private double _TimeToWaitOnCastCheck = 20; // seconds to wait after a cast before checking for PMS
         private record GameSnapshot(
              double _MoveSpeed, double _Gold, double _CurrentHealth,
              double _MaxHealth, double _GameTime, double _RespawnTimer, double _CurrentMana);
@@ -117,7 +119,7 @@ namespace ZeriMS_tracker
 
         private bool CastRecently()
         {
-            return (DateTime.Now - _lastCastTime).TotalSeconds < 6;
+            return (DateTime.Now - _lastCastTime).TotalSeconds < _TimeToWaitOnCastCheck;
         }
 
         private async Task UpdateMoveSpeedAsync()
@@ -150,7 +152,7 @@ namespace ZeriMS_tracker
         private async Task<GameSnapshot> GetGameSnapshotAsync()
         {
             try
-            {
+            {            
                 string json = await _http.GetStringAsync("https://127.0.0.1:2999/liveclientdata/activeplayer");
                 using JsonDocument doc = JsonDocument.Parse(json);
 
@@ -171,11 +173,11 @@ namespace ZeriMS_tracker
                     .GetDouble();
                 double MaxMana = doc.RootElement
                     .GetProperty("championStats")
-                    .GetProperty("maxMana")
+                    .GetProperty("resourceMax")
                     .GetDouble();
                 double CurrentMana = doc.RootElement
                     .GetProperty("championStats")
-                    .GetProperty("currentMana")
+                    .GetProperty("resourceValue")
                     .GetDouble();
                 _PlayerRiotID = doc.RootElement
                         .GetProperty("riotId")
